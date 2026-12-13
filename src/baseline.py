@@ -1,6 +1,6 @@
 import json
 import re
-import sys
+import argparse
 from pathlib import Path
 
 import torch
@@ -14,8 +14,8 @@ MODEL = "Qwen/Qwen2.5-Coder-1.5B-Instruct"
 SYSTEM = "You are a SQLite expert. Reply with one SQL query only."
 
 
-def build_messages(row):
-    user = f"{get_schema(row['db_id'])}\n\nQuestion: {row['question']}"
+def build_messages(row, sample_rows):
+    user = f"{get_schema(row['db_id'], sample_rows)}\n\nQuestion: {row['question']}"
     return [{"role": "system", "content": SYSTEM},
             {"role": "user", "content": user}]
 
@@ -27,7 +27,7 @@ def clean(text):
     return text.strip().split(";")[0]
 
 
-def main(limit=None, batch_size=8):
+def main(limit, sample_rows, batch_size=8):
     rows = train_val_split()[1][:limit]
     tok = AutoTokenizer.from_pretrained(MODEL)
     tok.padding_side = "left"
@@ -38,7 +38,7 @@ def main(limit=None, batch_size=8):
 
     preds = []
     for i in range(0, len(rows), batch_size):
-        texts = [tok.apply_chat_template(build_messages(r), tokenize=False,
+        texts = [tok.apply_chat_template(build_messages(r, sample_rows), tokenize=False,
                                          add_generation_prompt=True)
                  for r in rows[i:i + batch_size]]
         enc = tok(texts, return_tensors="pt", padding=True,
@@ -53,9 +53,14 @@ def main(limit=None, batch_size=8):
     scores = evaluate(rows, preds)
     print(scores)
     Path("results").mkdir(exist_ok=True)
-    Path("results/baseline_val.json").write_text(
+    name = f"val_rows{sample_rows}.json" if limit is None else "smoke.json"
+    Path("results", name).write_text(
         json.dumps({"model": MODEL, "scores": scores, "preds": preds}, indent=2))
 
 
 if __name__ == "__main__":
-    main(int(sys.argv[1]) if len(sys.argv) > 1 else None)
+    p = argparse.ArgumentParser()
+    p.add_argument("--limit", type=int)
+    p.add_argument("--sample-rows", type=int, default=0)
+    args = p.parse_args()
+    main(args.limit, args.sample_rows)
