@@ -6,3 +6,4 @@ Versions: torch 2.11.0+cu130, transformers 5.20.2, bitsandbytes 0.51.0
 | Run | Change | Accuracy | Valid SQL |
 |---|---|---|---|
 | 1 | zero-shot, schema only | 58.12 | 79.51 |
+| 2 | + 3 example rows per table | 61.91 | 81.49 |
