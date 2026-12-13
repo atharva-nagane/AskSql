@@ -10,7 +10,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
 from evaluate import evaluate
 from schema import get_schema
-from splits import train_val_split
+from splits import load, train_val_split
 
 MODEL = "Qwen/Qwen2.5-Coder-1.5B-Instruct"
 SYSTEM = "You are a SQLite expert. Reply with one SQL query only."
@@ -49,8 +49,8 @@ def clean(text):
     return text.strip().split(";")[0]
 
 
-def main(limit, sample_rows, k, batch_size=8, adapter=None):
-    rows = train_val_split()[1][:limit]
+def main(limit, sample_rows, k, batch_size=8, adapter=None, split="val"):
+    rows = (load("dev") if split == "dev" else train_val_split()[1])[:limit]
     shots = pick_shots(k)
     tok = AutoTokenizer.from_pretrained(MODEL)
     tok.padding_side = "left"
@@ -79,7 +79,7 @@ def main(limit, sample_rows, k, batch_size=8, adapter=None):
     print(scores)
     Path("results").mkdir(exist_ok=True)
     tag = "_ft" if adapter else ""
-    name = f"val_rows{sample_rows}_shots{k}{tag}.json" if limit is None else "smoke.json"
+    name = f"{split}_rows{sample_rows}_shots{k}{tag}.json" if limit is None else "smoke.json"
     Path("results", name).write_text(
         json.dumps({"model": MODEL, "scores": scores, "preds": preds}, indent=2))
 
@@ -91,5 +91,6 @@ if __name__ == "__main__":
     p.add_argument("--shots", type=int, default=0)
     p.add_argument("--batch-size", type=int, default=8)
     p.add_argument("--adapter")
+    p.add_argument("--split", choices=["val", "dev"], default="val")
     args = p.parse_args()
-    main(args.limit, args.sample_rows, args.shots, args.batch_size, args.adapter)
+    main(args.limit, args.sample_rows, args.shots, args.batch_size, args.adapter, args.split)
