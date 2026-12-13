@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 
 import torch
+from peft import PeftModel
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
 from evaluate import evaluate
@@ -48,7 +49,7 @@ def clean(text):
     return text.strip().split(";")[0]
 
 
-def main(limit, sample_rows, k, batch_size=8):
+def main(limit, sample_rows, k, batch_size=8, adapter=None):
     rows = train_val_split()[1][:limit]
     shots = pick_shots(k)
     tok = AutoTokenizer.from_pretrained(MODEL)
@@ -57,6 +58,8 @@ def main(limit, sample_rows, k, batch_size=8):
                                bnb_4bit_compute_dtype=torch.float16)
     model = AutoModelForCausalLM.from_pretrained(
         MODEL, quantization_config=quant, device_map={"": 0})
+    if adapter:
+        model = PeftModel.from_pretrained(model, adapter)
 
     preds = []
     for i in range(0, len(rows), batch_size):
@@ -75,7 +78,8 @@ def main(limit, sample_rows, k, batch_size=8):
     scores = evaluate(rows, preds)
     print(scores)
     Path("results").mkdir(exist_ok=True)
-    name = f"val_rows{sample_rows}_shots{k}.json" if limit is None else "smoke.json"
+    tag = "_ft" if adapter else ""
+    name = f"val_rows{sample_rows}_shots{k}{tag}.json" if limit is None else "smoke.json"
     Path("results", name).write_text(
         json.dumps({"model": MODEL, "scores": scores, "preds": preds}, indent=2))
 
@@ -86,5 +90,6 @@ if __name__ == "__main__":
     p.add_argument("--sample-rows", type=int, default=0)
     p.add_argument("--shots", type=int, default=0)
     p.add_argument("--batch-size", type=int, default=8)
+    p.add_argument("--adapter")
     args = p.parse_args()
-    main(args.limit, args.sample_rows, args.shots, args.batch_size)
+    main(args.limit, args.sample_rows, args.shots, args.batch_size, args.adapter)
