@@ -85,5 +85,6 @@ if __name__ == "__main__":
     p.add_argument("--limit", type=int)
     p.add_argument("--sample-rows", type=int, default=0)
     p.add_argument("--shots", type=int, default=0)
+    p.add_argument("--batch-size", type=int, default=8)
     args = p.parse_args()
-    main(args.limit, args.sample_rows, args.shots)
+    main(args.limit, args.sample_rows, args.shots, args.batch_size)
