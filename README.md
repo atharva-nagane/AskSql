@@ -21,6 +21,7 @@ Model: https://huggingface.co/atharvanagane/ask-sql-lora
 - Epoch 2 had higher validation loss than epoch 1 but better accuracy (70.11 vs 67.37).
 
 ## Demo
+![Count query](docs/images/demo_count.png)
 ![Join query](docs/images/demo_join.png)
 ![Blocked DELETE](docs/images/demo_unsafe.png)
 
