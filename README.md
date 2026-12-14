@@ -43,3 +43,4 @@ python src/app.py
 - Simplified execution-accuracy scorer, not the official Spider evaluator.
 - One benchmark, one small model, one seed, SQLite only.
 - No comparison with a hosted frontier model, and no latency or cost analysis.
+- The scorer requires the same column order as the reference query.
