@@ -5,7 +5,7 @@ license: apache-2.0
 datasets:
 - xlangai/spider
 ---
-# ask-sql: Text-to-SQL LoRA adapter
+# AskSql: Text-to-SQL LoRA adapter
 
 QLoRA adapter (r=16, alpha=32, 2 epochs, seed 42) trained on 7,345 Spider examples.
 
@@ -20,4 +20,4 @@ QLoRA adapter (r=16, alpha=32, 2 epochs, seed 42) trained on 7,345 Spider exampl
 Scored with a simplified execution-accuracy script, not the official Spider evaluator.
 Single seed, SQLite only. Generated SQL can be wrong; run it read-only.
 
-Code: https://github.com/atharva-nagane/ask-sql
+Code: https://github.com/atharva-nagane/AskSql

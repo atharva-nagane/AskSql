@@ -11,7 +11,7 @@ from schema import DB_ROOT
 from splits import load
 from sql_guard import safe_execute
 
-ADAPTER = "atharvanagane/ask-sql-lora"
+ADAPTER = "atharvanagane/AskSql-lora"
 
 tok = AutoTokenizer.from_pretrained(MODEL)
 quant = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
@@ -43,5 +43,5 @@ gr.Interface(
     inputs=[gr.Dropdown(dbs, value="concert_singer", label="Database"),
             gr.Textbox(label="Question", value="How many singers do we have?")],
     outputs=[gr.Textbox(label="Generated SQL"), gr.Dataframe(label="Result")],
-    title="ask-sql",
+    title="AskSql",
 ).launch(share=True)

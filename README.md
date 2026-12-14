@@ -1,7 +1,7 @@
-# ask-sql
+# AskSql
 
 Text-to-SQL with a QLoRA fine-tuned Qwen2.5-Coder-1.5B, evaluated on Spider.
-Model: https://huggingface.co/atharvanagane/ask-sql-lora
+Model: https://huggingface.co/atharvanagane/AskSql-lora
 
 ## Results (Spider dev, 1,034 questions)
 | Setup | Execution accuracy | Valid SQL |
@@ -35,7 +35,7 @@ gdown 1403EGqzIDoHMdQF4c9Bkyl7dZLZ5Wt6J -O data/spider.zip
 unzip -q data/spider.zip -d data && mv data/spider_data data/spider
 export CUDA_VISIBLE_DEVICES=0
 python src/train.py
-python src/baseline.py --split dev --sample-rows 3 --adapter atharvanagane/ask-sql-lora
+python src/baseline.py --split dev --sample-rows 3 --adapter atharvanagane/AskSql-lora
 python src/app.py
 ```
 
